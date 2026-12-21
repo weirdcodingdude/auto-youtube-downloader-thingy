@@ -3,6 +3,9 @@ global_state : struct {
     mouse_screen_position : Vector2;
     is_hovering_download_button : bool;
     active_link_text : string;
+    is_downloading : bool;
+    current_download : *DownloadResult;
+    download_error_message : string;
 }
 
 paste_link_into_input_field :: () {

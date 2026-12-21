@@ -1,7 +1,12 @@
+#import "Atomics";
 #import "Basic";
+#import "GL";
 #import "Input";
 #import "Math";
+#import "Process";
+#import "String";
 #import "System";
+#import "Thread";
 #import "Window_Creation";
 
 Clipboard :: #import "Clipboard";

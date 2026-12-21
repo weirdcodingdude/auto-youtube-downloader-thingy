@@ -28,6 +28,8 @@ init_rendering :: () {
     window = create_window(window_width, window_height, window_name);
     Simp.set_render_target(window);
 
+    wglSwapIntervalEXT(-1);
+
     init_font();
 }
 
@@ -66,7 +68,7 @@ draw_link_input_field :: () {
     y := window_height - INPUT_FIELD_PADDING - actual_font_size;
 
     input_field_header : TextInfo;
-    input_field_header.contents = "Enter link";
+    input_field_header.contents = "Paste link (CTRL + V)";
     input_field_header.color = .{1, 1, 1, 1};
     text_width := get_text_width(input_field_header.contents);
     input_field_header.x = (window_width - text_width) / 2;
@@ -92,22 +94,64 @@ draw_link_input_field :: () {
     
         y -= INPUT_FIELD_HEIGHT + INPUT_FIELD_PADDING;
 
-        // Download button
+        // Download/Status button
         {
-            download_button_color := ifx global_state.is_hovering_download_button then Vector4.{0.3, 0.8, 0.3, 1} else Vector4.{0.3, 0.5, 0.3, 1};
-
+            download_button_color := ifx global_state.is_hovering_download_button && !global_state.current_download then Vector4.{0.3, 0.8, 0.3, 1} else Vector4.{0.3, 0.5, 0.3, 1};
 
             x0, y0, x1, y1 = get_download_button_rect();
             Simp.immediate_quad(x0, y0, x1, y1, download_button_color);
 
-            link_text : TextInfo;
-            link_text.contents = "Download";
-            link_text.color = .{1, 1, 1, 1};
-            text_width = get_text_width("Download");
-            link_text.x = (window_width - text_width) / 2;
-            link_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
-            draw_text(link_text);
+            button_text : TextInfo;
+            button_text.contents = ifx global_state.current_download then get_download_status_name(global_state.current_download.status) else "Download";
+            button_text.color = .{1, 1, 1, 1};
+            text_width = get_text_width(button_text.contents);
+            button_text.x = (window_width - text_width) / 2;
+            button_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
+            draw_text(button_text);
+        
+            y = xx (y0 - INPUT_FIELD_PADDING);
         }
+    }
+
+    // Progress bar
+    if global_state.current_download && !download_finished(global_state.current_download) {
+        PROGRESS_BAR_HEIGHT :: 20;
+        PROGRESS_BAR_INNER_PADDING :: 3;
+
+        for 0..global_state.current_download.stage_count - 1 {
+            x0 = cast(float) (INPUT_FIELD_PADDING);
+            y0 = cast(float) (y - PROGRESS_BAR_HEIGHT);
+            x1 = cast(float) (window_width - INPUT_FIELD_PADDING);
+            y1 = cast(float) y;
+            Simp.immediate_quad(x0, y0, x1, y1, INPUT_FIELD_COLOR);
+
+            progress_t := global_state.current_download.progress[it] * 0.01;
+            full_bar_fill_length_x := (window_width - INPUT_FIELD_PADDING - PROGRESS_BAR_INNER_PADDING) - (INPUT_FIELD_PADDING + PROGRESS_BAR_INNER_PADDING);
+            current_bar_fill_length := full_bar_fill_length_x * progress_t;
+            progress_bar_fill_color := Vector4.{1 - progress_t, progress_t, 1, 1};
+
+            x0 = cast(float) (INPUT_FIELD_PADDING + PROGRESS_BAR_INNER_PADDING);
+            y0 = cast(float) (y - PROGRESS_BAR_HEIGHT + PROGRESS_BAR_INNER_PADDING);
+            x1 = cast(float) (x0 + current_bar_fill_length);
+            y1 = cast(float) y - PROGRESS_BAR_INNER_PADDING;
+            Simp.immediate_quad(x0, y0, x1, y1, progress_bar_fill_color);
+
+            y -= PROGRESS_BAR_HEIGHT + INPUT_FIELD_PADDING;
+        }
+    }
+
+    // Error text
+    // TODO: untested, I stopped getting errors from YouTube as soon as I implemented this...
+    if global_state.download_error_message {
+        y -= actual_font_size + INPUT_FIELD_PADDING;
+
+        error_text : TextInfo;
+        error_text.contents = global_state.download_error_message;
+        error_text.color = .{0.8, 0, 0, 1};
+        text_width = get_text_width(error_text.contents);
+        error_text.x = (window_width - text_width) / 2;
+        error_text.y = y;
+        draw_text(error_text);
     }
 }
 
