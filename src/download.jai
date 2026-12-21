@@ -4,7 +4,6 @@
 
 DOWNLOADS_DIRECTORY :: "downloads";
 THIRDPARTY_DIRECTORY :: "thirdparty";
-ASSET_DIRECTORY :: "asset";
 
 YTDLP\      _PATH :: #run tprint("%/yt-dlp.exe",  THIRDPARTY_DIRECTORY);
 YTDLP_CONFIG_PATH :: #run tprint("%/yt-dlp.conf", ASSET_DIRECTORY);
@@ -31,7 +30,9 @@ free_download_result :: (using source : *DownloadResult) {
 }
 
 // result should be freed if called with default_allocator
-download_video :: (url : string) -> DownloadResult {
+download_video :: (video_id : string) -> DownloadResult {
+    url := tprint("https://www.youtube.com/watch?v=%", video_id);
+
     request_result, request_output, request_errors := run_command(
         YTDLP_PATH,
         "--ignore-config",

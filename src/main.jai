@@ -1,13 +1,37 @@
-TEST_URL :: "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+ASSET_DIRECTORY :: "asset";
+
+window_should_close := false;
 
 main :: () {
     initialize_all();
 
-    download_video(TEST_URL,, temp);
+    last_frame_time := to_microseconds(current_time_monotonic());
+    while !window_should_close {
+        handle_input();
+        update();
+        render();
+
+        clean_up();
+    }
+}
+
+quit_app :: () {
+    window_should_close = true;
 }
 
 #scope_file
 
 initialize_all :: () {
     set_working_directory(path_strip_filename(get_path_of_running_executable()));
+
+    init_rendering();
+}
+
+clean_up :: () #expand {
+    update_input_events();
+    Simp.swap_buffers(window);
+    reset_temporary_storage();
+    
+    global_state.dt = clamp((to_microseconds(current_time_monotonic()) - `last_frame_time) / 1_000_000.0, 0, MAX_DELTA_TIME);
+    `last_frame_time = to_microseconds(current_time_monotonic());
 }

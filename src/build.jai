@@ -4,6 +4,7 @@
 
 EXECUTABLE_NAME :: "Auto youtube downloader thingy";
 YTDLP_CONFIG_NAME :: "yt-dlp.conf";
+FONT_NAME :: "Molot.otf";
 
 #run {
     #import "Basic";
@@ -129,6 +130,9 @@ run_post_build_steps :: (is_release_build : bool) #expand {
     }
 
     if !copy_file(tprint("%/%", build_asset_path, YTDLP_CONFIG_NAME), tprint("%/%", asset_path, YTDLP_CONFIG_NAME)) {
+        compiler_report(tprint("Unable to copy ytdlp config to '%' directory", asset_path));
+    }
+    if !copy_file(tprint("%/%", build_asset_path, FONT_NAME), tprint("%/%", asset_path, FONT_NAME)) {
         compiler_report(tprint("Unable to copy font file to '%' directory", asset_path));
     }
 
