@@ -1,0 +1,5 @@
+Auto youtube downloader thingy/
+debug/
+src/.build/*
+.vscode/
+thirdparty/*
