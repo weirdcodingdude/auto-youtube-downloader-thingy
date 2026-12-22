@@ -24,6 +24,10 @@ quit_app :: () {
 initialize_all :: () {
     set_working_directory(path_strip_filename(get_path_of_running_executable()));
 
+    #if !IS_RELEASE_BUILD {
+        global_state.dependencies_check_stage = .CHECKED;
+    }
+    
     init_rendering();
 }
 

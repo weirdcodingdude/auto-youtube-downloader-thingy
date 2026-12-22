@@ -1,5 +1,8 @@
 #import "Atomics";
 #import "Basic";
+#import "Compiler";
+#import "File";
+#import "File_Utilities";
 #import "GL";
 #import "Input";
 #import "Math";
@@ -12,6 +15,7 @@
 Clipboard :: #import "Clipboard";
 Simp :: #import "Simp";
 
+#load "dependencies.jai";
 #load "download.jai";
 #load "input.jai";
 #load "main.jai";

@@ -68,7 +68,7 @@ draw_link_input_field :: () {
     y := window_height - INPUT_FIELD_PADDING - actual_font_size;
 
     input_field_header : TextInfo;
-    input_field_header.contents = "Paste link (CTRL + V)";
+    input_field_header.contents = ifx global_state.dependencies_check_stage == .CHECKED then "Paste link (CTRL + V)" else "Checking dependencies...";
     input_field_header.color = .{1, 1, 1, 1};
     text_width := get_text_width(input_field_header.contents);
     input_field_header.x = (window_width - text_width) / 2;
@@ -91,26 +91,45 @@ draw_link_input_field :: () {
         link_text.x = (window_width - text_width) / 2;
         link_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
         draw_text(link_text);
-    
+    }
+
+    // Download/Status button
+    {
         y -= INPUT_FIELD_HEIGHT + INPUT_FIELD_PADDING;
 
-        // Download/Status button
-        {
-            download_button_color := ifx global_state.is_hovering_download_button && !global_state.current_download then Vector4.{0.3, 0.8, 0.3, 1} else Vector4.{0.3, 0.5, 0.3, 1};
-
-            x0, y0, x1, y1 = get_download_button_rect();
-            Simp.immediate_quad(x0, y0, x1, y1, download_button_color);
-
-            button_text : TextInfo;
-            button_text.contents = ifx global_state.current_download then get_download_status_name(global_state.current_download.status) else "Download";
-            button_text.color = .{1, 1, 1, 1};
-            text_width = get_text_width(button_text.contents);
-            button_text.x = (window_width - text_width) / 2;
-            button_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
-            draw_text(button_text);
-        
-            y = xx (y0 - INPUT_FIELD_PADDING);
+        download_button_color : Vector4;
+        if global_state.dependencies_check_stage != .CHECKED {
+            download_button_color = Vector4.{0.8, 0, 0, 1};
+        } else if !global_state.active_link_text {
+            download_button_color = Vector4.{0.6, 0.4, 0.4, 1};
+        } else if global_state.is_hovering_download_button && !global_state.current_download {
+            download_button_color = Vector4.{0.3, 0.8, 0.3, 1};
+        } else {
+            download_button_color = Vector4.{0.3, 0.5, 0.3, 1};
         }
+
+        x0, y0, x1, y1 = get_download_button_rect();
+        Simp.immediate_quad(x0, y0, x1, y1, download_button_color);
+
+        button_text : TextInfo;
+        if global_state.dependencies_check_stage != .CHECKED {
+            if global_state.dependency_info_message {
+                button_text.contents = global_state.dependency_info_message;
+            } else {
+                button_text.contents = "Installing dependencies...";
+            }
+        } else if global_state.current_download {
+            button_text.contents = get_download_status_name(global_state.current_download.status);
+        } else {
+            button_text.contents = "Download";
+        }
+        button_text.color = .{1, 1, 1, 1};
+        text_width = get_text_width(button_text.contents);
+        button_text.x = (window_width - text_width) / 2;
+        button_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
+        draw_text(button_text);
+    
+        y = xx (y0 - INPUT_FIELD_PADDING);
     }
 
     // Progress bar

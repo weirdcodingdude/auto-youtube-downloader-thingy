@@ -6,6 +6,12 @@ global_state : struct {
     is_downloading : bool;
     current_download : *DownloadResult;
     download_error_message : string;
+    dependencies_check_stage : enum {
+        NOT_CHECKED;
+        CHECKING;
+        CHECKED;
+    };
+    dependency_info_message : string;
 }
 
 paste_link_into_input_field :: () {
