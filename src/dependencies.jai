@@ -1,6 +1,16 @@
 dependencies_thread : Thread;
 dependencies_path : string;
 
+// this is a macro because I don't even want to call this function in debug builds
+update_dependencies :: () #expand {
+    #if IS_RELEASE_BUILD {
+        if global_state.dependencies_check_stage == .NOT_CHECKED {
+            global_state.dependencies_check_stage = .CHECKING;
+            check_thirdparty_and_download_or_update_if_needed(THIRDPARTY_DIRECTORY, true);
+        }
+    }
+}
+
 check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_parallel : bool) {
     ThirdpartyType :: enum {
         DENO;

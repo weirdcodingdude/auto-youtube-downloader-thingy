@@ -12,6 +12,12 @@ global_state : struct {
         CHECKED;
     };
     dependency_info_message : string;
+    thumbnail_and_title_download : *ThumbnailAndTitleDownload;
+    thumbnail_video_id : string;
+    // TODO: to pointer? no reason to store by value
+    thumbnail_texture : Simp.Texture;
+    has_thumbnail : bool;
+    video_title : string;
 }
 
 paste_link_into_input_field :: () {
@@ -120,12 +126,12 @@ extract_youtube_id :: (url : string) -> string, bool {
 }
 
 get_download_button_rect :: () -> float, float, float, float {
-    y := window_height - get_actual_font_size(font) - INPUT_FIELD_PADDING * 3 - INPUT_FIELD_HEIGHT;
+    y := window_height - get_actual_font_size(font) - UI_PADDING * 3 - INPUT_FIELD_HEIGHT;
 
     return
-        xx INPUT_FIELD_PADDING,
+        xx UI_PADDING,
         xx (y - INPUT_FIELD_HEIGHT),
-        xx (window_width - INPUT_FIELD_PADDING),
+        xx (window_width - UI_PADDING),
         xx y;
 }
 

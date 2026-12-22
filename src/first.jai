@@ -20,5 +20,6 @@ Simp :: #import "Simp";
 #load "input.jai";
 #load "main.jai";
 #load "render.jai";
+#load "thumbnail_and_title.jai";
 #load "update.jai";
 #load "util.jai";

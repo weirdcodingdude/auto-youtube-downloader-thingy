@@ -2,11 +2,11 @@ MAX_DELTA_TIME :: 0.2;
 FONT_SIZE :: 24;
 
 INPUT_FIELD_HEIGHT :: 50;
-INPUT_FIELD_PADDING :: 5;
+UI_PADDING :: 10;
 INPUT_FIELD_COLOR :: Vector4.{0.1, 0.1, 0.1, 1};
 
 window : Window_Type;
-window_width, window_height := 800, 600;
+window_width, window_height := 1200, 600;
 window_name := "Auto youtube downloader thingy";
 
 font : *Simp.Dynamic_Font;
@@ -65,7 +65,7 @@ draw_text :: (using text_info : TextInfo) {
 draw_link_input_field :: () {
     actual_font_size := get_actual_font_size(font);
 
-    y := window_height - INPUT_FIELD_PADDING - actual_font_size;
+    y := window_height - UI_PADDING - actual_font_size;
 
     input_field_header : TextInfo;
     input_field_header.contents = ifx global_state.dependencies_check_stage == .CHECKED then "Paste link (CTRL + V)" else "Checking dependencies...";
@@ -75,11 +75,11 @@ draw_link_input_field :: () {
     input_field_header.y = y;
     draw_text(input_field_header);
 
-    y -= INPUT_FIELD_PADDING;
+    y -= UI_PADDING;
 
-    x0 := cast(float) (INPUT_FIELD_PADDING);
+    x0 := cast(float) (UI_PADDING);
     y0 := cast(float) (y - INPUT_FIELD_HEIGHT);
-    x1 := cast(float) (window_width - INPUT_FIELD_PADDING);
+    x1 := cast(float) (window_width - UI_PADDING);
     y1 := cast(float) y;
     Simp.immediate_quad(x0, y0, x1, y1, INPUT_FIELD_COLOR);
 
@@ -95,7 +95,7 @@ draw_link_input_field :: () {
 
     // Download/Status button
     {
-        y -= INPUT_FIELD_HEIGHT + INPUT_FIELD_PADDING;
+        y -= INPUT_FIELD_HEIGHT + UI_PADDING;
 
         download_button_color : Vector4;
         if global_state.dependencies_check_stage != .CHECKED {
@@ -129,7 +129,7 @@ draw_link_input_field :: () {
         button_text.y = y - actual_font_size - (INPUT_FIELD_HEIGHT - actual_font_size) / 2;
         draw_text(button_text);
     
-        y = xx (y0 - INPUT_FIELD_PADDING);
+        y = xx (y0 - UI_PADDING);
     }
 
     // Progress bar
@@ -138,31 +138,31 @@ draw_link_input_field :: () {
         PROGRESS_BAR_INNER_PADDING :: 3;
 
         for 0..global_state.current_download.stage_count - 1 {
-            x0 = cast(float) (INPUT_FIELD_PADDING);
+            x0 = cast(float) (UI_PADDING);
             y0 = cast(float) (y - PROGRESS_BAR_HEIGHT);
-            x1 = cast(float) (window_width - INPUT_FIELD_PADDING);
+            x1 = cast(float) (window_width - UI_PADDING);
             y1 = cast(float) y;
             Simp.immediate_quad(x0, y0, x1, y1, INPUT_FIELD_COLOR);
 
             progress_t := global_state.current_download.progress[it] * 0.01;
-            full_bar_fill_length_x := (window_width - INPUT_FIELD_PADDING - PROGRESS_BAR_INNER_PADDING) - (INPUT_FIELD_PADDING + PROGRESS_BAR_INNER_PADDING);
+            full_bar_fill_length_x := (window_width - UI_PADDING - PROGRESS_BAR_INNER_PADDING) - (UI_PADDING + PROGRESS_BAR_INNER_PADDING);
             current_bar_fill_length := full_bar_fill_length_x * progress_t;
             progress_bar_fill_color := Vector4.{1 - progress_t, progress_t, 1, 1};
 
-            x0 = cast(float) (INPUT_FIELD_PADDING + PROGRESS_BAR_INNER_PADDING);
+            x0 = cast(float) (UI_PADDING + PROGRESS_BAR_INNER_PADDING);
             y0 = cast(float) (y - PROGRESS_BAR_HEIGHT + PROGRESS_BAR_INNER_PADDING);
             x1 = cast(float) (x0 + current_bar_fill_length);
             y1 = cast(float) y - PROGRESS_BAR_INNER_PADDING;
             Simp.immediate_quad(x0, y0, x1, y1, progress_bar_fill_color);
 
-            y -= PROGRESS_BAR_HEIGHT + INPUT_FIELD_PADDING;
+            y -= PROGRESS_BAR_HEIGHT + UI_PADDING;
         }
     }
 
     // Error text
     // TODO: untested, I stopped getting errors from YouTube as soon as I implemented this...
     if global_state.download_error_message {
-        y -= actual_font_size + INPUT_FIELD_PADDING;
+        y -= actual_font_size + UI_PADDING;
 
         error_text : TextInfo;
         error_text.contents = global_state.download_error_message;
@@ -171,6 +171,35 @@ draw_link_input_field :: () {
         error_text.x = (window_width - text_width) / 2;
         error_text.y = y;
         draw_text(error_text);
+    }
+
+    if global_state.active_link_text && global_state.has_thumbnail {
+        // Thubmnail
+        THUMBNAIL_ASPECT_RATIO :: 16.0 / 9.0;
+
+        thumbnail_padding := window_width * 0.25;
+        Simp.set_shader_for_images(*global_state.thumbnail_texture);
+
+        x_size := window_width - thumbnail_padding * 2;
+        y_size := x_size / THUMBNAIL_ASPECT_RATIO;
+
+        x0 = cast(float) (thumbnail_padding);
+        y0 = cast(float) (y - y_size);
+        x1 = cast(float) (window_width - thumbnail_padding);
+        y1 = cast(float) y;
+        Simp.immediate_quad(x0, y0, x1, y1, .{1, 1, 1, 1});
+
+        y -= xx y_size;
+
+        // Title
+        y -= UI_PADDING + actual_font_size;
+        title : TextInfo;
+        title.contents = global_state.video_title;
+        title.color = .{1, 1, 1, 1};
+        text_width = get_text_width(title.contents);
+        title.x = (window_width - text_width) / 2;
+        title.y = y;
+        draw_text(title);
     }
 }
 
