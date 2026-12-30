@@ -441,7 +441,8 @@ poll_thread_proc :: (used_thread : *Thread) -> s64 {
         free(errors);
     }
 
-    if !(!timed_out && process_result.type == .EXITED && process_result.exit_code == 0) {
+    success = !timed_out && process_result.type == .EXITED && process_result.exit_code == 0;
+    if !success {
         blocked = is_blocking_error(errors);
 
         print("Playlist check failed: %\n", trim(errors));
