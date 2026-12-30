@@ -5,6 +5,7 @@ Button :: enum {
     ENTER;
     ALT;
     CTRL;
+    SHIFT;
 
     V;
 
@@ -37,7 +38,7 @@ handle_input :: () {
             quit_app();
         }
 
-        if is_key_pressed(.CTRL) && is_key_just_pressed(.V) {
+        if is_key_pressed(.CTRL) && is_key_just_pressed(.V) && !global_state.auto_mode_enabled {
             paste_link_into_input_field();
         }
     }
@@ -86,6 +87,7 @@ read_input_events :: (event : Event) {
         case .ENTER;             update_button(.ENTER,  event);
         case .ALT;               update_button(.ALT,    event);
         case .CTRL;              update_button(.CTRL,   event);
+        case .SHIFT;             update_button(.SHIFT,   event);
         case .F4;                update_button(.F4,     event);
 
         case #char "V";          update_button(.V, event);

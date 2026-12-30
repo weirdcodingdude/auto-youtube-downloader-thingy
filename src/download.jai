@@ -1,5 +1,6 @@
 OUTPUT_BUFFER_SIZE :: 4096;
 MAX_STAGES :: 4;
+// TODO: change to OS videos folder
 DOWNLOADS_DIRECTORY :: "downloads";
 THIRDPARTY_DIRECTORY :: "thirdparty";
 

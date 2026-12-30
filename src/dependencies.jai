@@ -1,3 +1,5 @@
+EXECUTABLE_TEMPLATE :: "%/%.exe";
+
 dependencies_thread : Thread;
 dependencies_path : string;
 
@@ -18,9 +20,25 @@ check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_paralle
         YTDLP;
     }
 
-    install_thirdparty_if_does_not_exist :: (type : ThirdpartyType, base_path : string, garbage_path : string) -> installed : bool {
-        EXECUTABLE_TEMPLATE :: "%/%.exe";
+    dependency_exists :: (type : ThirdpartyType, base_path : string) -> exists : bool, path_to_dependency_file : string {
+        path_to_dependency_file : string;
 
+        if #complete type == {
+            case .DENO; {
+                path_to_dependency_file = tprint(EXECUTABLE_TEMPLATE, base_path, "deno");
+            }
+            case .FFMPEG; {
+                return file_exists(tprint(EXECUTABLE_TEMPLATE, base_path, "ffmpeg")) && file_exists(tprint(EXECUTABLE_TEMPLATE, base_path, "ffprobe")), "";
+            }
+            case .YTDLP; {
+                path_to_dependency_file = tprint(EXECUTABLE_TEMPLATE, base_path, "yt-dlp");
+            }
+        }
+
+        return file_exists(path_to_dependency_file), path_to_dependency_file;
+    }
+
+    install_thirdparty_if_does_not_exist :: (type : ThirdpartyType, base_path : string, garbage_path : string) -> installed : bool {
         log_missing :: (missing_path : string) {
             print("No %! Downloading latest version...\n", missing_path);
         }
@@ -83,15 +101,14 @@ check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_paralle
 
         if #complete type == {
             case .DENO; {
-                deno_path := tprint(EXECUTABLE_TEMPLATE, base_path, "deno");
-
-                if file_exists(deno_path) {
+                exists, path := dependency_exists(type, base_path);
+                if exists {
                     return false;
                 }
 
                 deno_zip_path := tprint("%/deno.zip", garbage_path);
 
-                log_missing(deno_path);
+                log_missing(path);
                 download_from_github("https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip", deno_zip_path);
 
                 log_unpacking(deno_zip_path);
@@ -123,18 +140,25 @@ check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_paralle
                 move(tprint(tprint("%/ffmpeg-master-latest-win64-gpl/bin/ffprobe.exe", garbage_path)), ffprobe_path);
             }
             case .YTDLP; {
-                ytdlp_path := tprint(EXECUTABLE_TEMPLATE, base_path, "yt-dlp");
-
-                if file_exists(ytdlp_path) {
+                exists, path := dependency_exists(type, base_path);
+                if exists {
                     return false;
                 }
 
-                log_missing(ytdlp_path);
-                download_from_github("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe", ytdlp_path);
+                log_missing(path);
+                download_from_github("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe", path);
             }
         }
 
         print("Successfully installed dependency %\n", type);
+
+        return true;
+    }
+
+    verify_installed_dependencies :: (path : string) -> bool {
+        for enum_values_as_enum(ThirdpartyType) {
+            if !dependency_exists(it, path) return false;
+        }
 
         return true;
     }
@@ -155,24 +179,30 @@ check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_paralle
         }
 
         #if in_parallel {
-            global_state.dependency_info_message = "Installing deno dependency (0/3)";
+            global_state.dependency_info_message = "Installing deno dependency (0/4)";
         }
         install_thirdparty_if_does_not_exist(.DENO, path, garbage_path);
 
         #if in_parallel {
-            global_state.dependency_info_message = "Installing yt-dlp dependency (1/3)";
+            global_state.dependency_info_message = "Installing yt-dlp dependency (1/4)";
         }
         // TODO: use installed on YTDLP
         install_thirdparty_if_does_not_exist(.YTDLP, path, garbage_path);
 
         #if in_parallel {
-            global_state.dependency_info_message = "Installing ffmpeg dependency (2/3)";
+            global_state.dependency_info_message = "Installing ffmpeg dependency (2/4)";
         }
         install_thirdparty_if_does_not_exist(.FFMPEG, path, garbage_path);
 
+        #if in_parallel {
+            global_state.dependency_info_message = "Verifying installed dependencies (3/4)";
+        }
+        if !verify_installed_dependencies(path) {
+            return;
+        }
 
         #if in_parallel {
-            global_state.dependency_info_message = "Deleting garbage (3/3)";
+            global_state.dependency_info_message = "Deleting garbage (4/4)";
         }
         delete_directory(garbage_path);
 
@@ -193,6 +223,7 @@ check_thirdparty_and_download_or_update_if_needed :: (path : string, $in_paralle
 
         if !thread_init(*dependencies_thread, worker_proc) {
             install_all(path);
+
             return;
         }
 

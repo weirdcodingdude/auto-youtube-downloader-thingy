@@ -27,8 +27,9 @@ initialize_all :: () {
     #if !IS_RELEASE_BUILD {
         global_state.dependencies_check_stage = .CHECKED;
     }
-    
+
     init_rendering();
+    load_preferences_into_global();
 }
 
 clean_up :: () #expand {
@@ -36,6 +37,7 @@ clean_up :: () #expand {
     Simp.swap_buffers(window);
     reset_temporary_storage();
     
-    global_state.dt = clamp((to_microseconds(current_time_monotonic()) - `last_frame_time) / 1_000_000.0, 0, MAX_DELTA_TIME);
-    `last_frame_time = to_microseconds(current_time_monotonic());
+    global_state.time_micros = to_microseconds(current_time_monotonic());
+    global_state.dt = clamp((global_state.time_micros - `last_frame_time) / 1_000_000.0, 0, MAX_DELTA_TIME);
+    `last_frame_time = global_state.time_micros;
 }

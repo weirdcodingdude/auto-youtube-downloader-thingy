@@ -7,6 +7,7 @@
 #import "Input";
 #import "Math";
 #import "Process";
+#import "Reflection";
 #import "String";
 #import "System";
 #import "Thread";
@@ -19,6 +20,7 @@ Simp :: #import "Simp";
 #load "download.jai";
 #load "input.jai";
 #load "main.jai";
+#load "playlist.jai";
 #load "render.jai";
 #load "thumbnail_and_title.jai";
 #load "update.jai";
